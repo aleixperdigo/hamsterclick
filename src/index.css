@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+@theme {
+  --color-pink: #f0a9c0;
+  --color-pink-deep: #d77a9a;
+  --color-turquoise: #5dd6c8;
+  --color-turquoise-deep: #3aa89c;
+  --color-navy: #1c2a36;
+  --color-cream: #f4e9d6;
+  --color-mustard: #ffd166;
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: 'Helvetica Neue', 'Arial Black', sans-serif;
+  background: var(--color-pink);
+  color: var(--color-navy);
+  overflow: hidden;
+}
+
+/* Hide native cursor everywhere on hover-capable devices — custom cursor
+ * takes over. On touch devices there is no cursor concept so we skip this
+ * override (otherwise it would leak into accessibility tools / screen
+ * readers).  */
+@media (hover: hover) and (pointer: fine) {
+  body, body * { cursor: none !important; }
+}
+
+/* Touch / mobile tweaks */
+@media (hover: none), (pointer: coarse) {
+  /* No mouse → the custom cursor div has no `mousemove` to follow and would
+   * sit invisibly at its initial off-screen position. Make it explicit. */
+  .custom-cursor { display: none !important; }
+
+  /* Disable browser double-tap-zoom delay on the stage and avoid accidental
+   * scroll triggers when the user spam-taps. */
+  .touch-tap-area {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  /* `hover:` styles get "stuck" after a tap on touch devices. Suppress them
+   * so a recently-tapped slot doesn't keep its hover-scale forever. */
+  .slot:hover,
+  button:hover { transform: none !important; background-color: revert !important; }
+}
+
+/* halftone dot patterns reused as utility */
+.bg-halftone-pink {
+  background:
+    radial-gradient(circle at 1px 1px, rgba(28,42,54,0.18) 1px, transparent 1.6px),
+    var(--color-pink);
+  background-size: 6px 6px, 100% 100%;
+}
+.bg-halftone-pink-deep {
+  background:
+    radial-gradient(circle at 1px 1px, rgba(28,42,54,0.2) 1px, transparent 1.6px),
+    var(--color-pink-deep);
+  background-size: 5px 5px, 100% 100%;
+}
+.bg-halftone-turquoise {
+  background:
+    radial-gradient(circle at 1px 1px, rgba(28,42,54,0.15) 1px, transparent 1.6px),
+    var(--color-turquoise);
+  background-size: 5px 5px, 100% 100%;
+}
+
+/* corner triangles for the stage */
+.corner-tl { clip-path: polygon(0 0, 100% 0, 0 100%); }
+.corner-tr { clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.corner-bl { clip-path: polygon(0 0, 0 100%, 100% 100%); }
+.corner-br { clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+
+/* sprite player — background-size is set per-instance in Stage.tsx so it
+ * scales correctly with each clip's frame count. */
+.hamster-sprite {
+  background-repeat: no-repeat;
+  background-position: 0% 0%;
+  filter: contrast(1.05) saturate(1.1);
+}
+
+/* +1 popups */
+.fx-plus {
+  position: absolute;
+  font-family: 'Arial Black', sans-serif;
+  font-weight: 900;
+  font-size: 4vmin;
+  color: var(--color-cream);
+  text-shadow:
+    0.3vmin 0 0 var(--color-navy), -0.3vmin 0 0 var(--color-navy),
+    0 0.3vmin 0 var(--color-navy), 0 -0.3vmin 0 var(--color-navy),
+    0.4vmin 0.4vmin 0 var(--color-pink-deep);
+  animation: fx-rise 0.9s ease-out forwards;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+@keyframes fx-rise {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
+  20%  { opacity: 1; transform: translate(-50%, -90%) scale(1.2); }
+  100% { opacity: 0; transform: translate(-50%, -260%) scale(1); }
+}
+
+/* shake on stage when laughing */
+.stage-shake { animation: shake 0.25s linear infinite; }
+@keyframes shake {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-0.4vmin, 0.3vmin); }
+  50% { transform: translate(0.4vmin, -0.3vmin); }
+  75% { transform: translate(-0.3vmin, -0.4vmin); }
+}
+
+/* slot pulse hint when hungry */
+.slot-pulse {
+  animation: pulse-hint 0.7s ease-in-out infinite;
+}
+@keyframes pulse-hint {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255,255,255,0.9); transform: scale(1); }
+  50% { box-shadow: 0 0 0 1.2vmin rgba(255,255,255,0); transform: scale(1.08); }
+}
+
+/* cursor base */
+.custom-cursor {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  image-rendering: pixelated;
+  transition: transform 0.08s;
+}
