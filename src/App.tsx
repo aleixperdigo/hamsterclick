@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { useHamster } from './game/useHamster'
-import type { SpriteName } from './game/sprites'
 import { Stage, type Res } from './components/Stage'
 import { Dock, Hud, RES_STEPS, type Tool } from './components/Dock'
 import { Cursor } from './components/Cursor'
@@ -15,14 +14,16 @@ const TARGET = 40
 const FEED_CONFETTI = ['#d98a1f', '#f2b45a', '#ece6d8', '#2c2f3a', '#5b86d6']
 const TICKLE_CONFETTI = ['#5b86d6', '#a9c6ef', '#2f5bb0', '#fbf8f2', '#d98a1f']
 
-function moodFor(current: SpriteName, hungry: boolean, bored: boolean): { text: string; tone: string } {
-  if (current === 'angry') return { text: 'Wrong tool!', tone: 'bad' }
-  if (hungry) return { text: 'Hungry. Feed me.', tone: 'ask' }
-  if (bored) return { text: 'Bored. Tickle me.', tone: 'ask' }
-  if (current === 'eating') return { text: 'Munching', tone: 'good' }
-  if (current === 'laughing') return { text: 'Giggling', tone: 'good' }
-  if (current.includes('dance')) return { text: 'Party time', tone: 'good' }
-  return { text: 'Just chilling', tone: 'idle' }
+// The status pill is a tutorial, not a ticker: it only shows up when the
+// player is getting it wrong or hasn't figured out what to do.
+const ASK_GRACE_MS = 4000   // hungry/bored this long without the right tool → hint
+const IDLE_GRACE_MS = 7000  // nobody has played yet → hint
+function hintFor(o: { angry: boolean; hungry: boolean; bored: boolean; askLate: boolean; idle: boolean }) {
+  if (o.angry) return { text: o.hungry ? 'Wrong tool! Give it a seed' : o.bored ? 'Wrong tool! Tickle it' : 'Wrong tool!', tone: 'bad' }
+  if (o.askLate && o.hungry) return { text: 'Hungry. Press the seed', tone: 'ask' }
+  if (o.askLate && o.bored) return { text: 'Bored. Press the feather', tone: 'ask' }
+  if (o.idle) return { text: 'Press a button to play', tone: 'ask' }
+  return null
 }
 
 export default function App() {
@@ -124,7 +125,21 @@ export default function App() {
     if (r) act(t, r.left + r.width / 2, r.top + r.height * 0.6)
   }
 
-  const mood = moodFor(hamster.current, hamster.isHungry, hamster.isBored)
+  const asking = hamster.isHungry || hamster.isBored
+  const [askLate, setAskLate] = useState(false)
+  useEffect(() => {
+    if (!asking) return
+    const t = setTimeout(() => setAskLate(true), ASK_GRACE_MS)
+    return () => { clearTimeout(t); setAskLate(false) }
+  }, [asking])
+  const played = hamster.giggles + hamster.fed > 0
+  const [idle, setIdle] = useState(false)
+  useEffect(() => {
+    if (played) return
+    const t = setTimeout(() => setIdle(true), IDLE_GRACE_MS)
+    return () => { clearTimeout(t); setIdle(false) }
+  }, [played])
+  const hint = hintFor({ angry: hamster.current === 'angry', hungry: hamster.isHungry, bored: hamster.isBored, askLate: askLate && asking, idle: idle && !played })
   const wants: Tool | null = hamster.isHungry ? 'feed' : hamster.isBored ? 'tickle' : null
 
   return (
@@ -171,9 +186,9 @@ export default function App() {
             shake={hamster.current === 'laughing'}
             onPointerDown={handleStageClick}
           />
-          <div className={`mood mood--${mood.tone}`} aria-live="polite">
+          <div className={`mood ${hint ? `mood--${hint.tone} is-shown` : ''}`} aria-live="polite">
             <span className="mood-dot" />
-            {mood.text}
+            {hint?.text}
           </div>
           {resChanges > 0 && <span key={resChanges} className="res-toast" aria-hidden>{res === 'hd' ? 'HD' : `${res}-BIT`}</span>}
           <Hud giggles={hamster.giggles} fed={hamster.fed} target={TARGET} />
