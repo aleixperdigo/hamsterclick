@@ -82,23 +82,25 @@ button:focus-visible { outline: 3px solid var(--wool); outline-offset: 3px; }
 }
 .screen {
   position: absolute;
-  left: 26.09%; top: 36.77%; width: 47.52%; height: 35.23%; /* green area inset 1px */
-  border-radius: 2.45cqw; /* ~40px corner of the green, measured */
+  left: 25.95%; top: 36.6%; width: 47.8%; height: 35.6%; /* green area + a hair, so the glass covers it all */
+  border-radius: 1.6cqw; /* the bezel photo hides the corners */
   overflow: hidden;
   background: #eceef3;
 }
 .stage { position: absolute; inset: 0; }
 .screen::after { /* glass glare */
   content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 3;
-  background: linear-gradient(135deg, rgba(255,255,255,.3) 0%, transparent 24%),
-              radial-gradient(120% 120% at 50% 50%, transparent 60%, rgba(10,20,50,.35));
+  background: radial-gradient(60% 40% at 30% 22%, rgba(255,255,255,.32), transparent 70%),
+              radial-gradient(85% 85% at 50% 50%, transparent 62%, rgba(10,20,50,.45));
+  box-shadow: inset 0 0 2cqw rgba(10,20,50,.55);
+  border-radius: inherit;
 }
 .screen.res-16::before, .screen.res-8::before { /* LCD scanlines in pixel modes */
   content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background: repeating-linear-gradient(0deg, rgba(10,20,50,.12) 0 1px, transparent 1px 3px);
 }
 .hamster-sprite { position: absolute; inset: 0; background-repeat: no-repeat; pointer-events: none; }
-.pixel-screen { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
+.lens-screen { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
 .res-toast {
   position: absolute; z-index: 2; left: 50%; top: 50%; translate: -50% -50%;
