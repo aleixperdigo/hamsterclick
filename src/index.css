@@ -140,11 +140,10 @@ button:focus-visible { outline: 3px solid var(--wool); outline-offset: 3px; }
 .hud {
   position: absolute; z-index: 2; left: 2.2cqw; right: 2.2cqw; bottom: 2cqw;
   display: grid; grid-template-columns: 1fr 1fr; gap: 1.4cqw;
-  padding: 1cqw 1.2cqw 1.1cqw;
-  border: .35cqw solid #cfe0ff; border-radius: .9cqw;
-  background: rgba(18,26,58,.9);
-  box-shadow: .4cqw .4cqw 0 rgba(8,12,30,.6);
+  padding: 0 .6cqw;
   color: #e9f0ff; pointer-events: none;
+  /* no panel: a hard pixel shadow keeps the type readable over the hamster */
+  text-shadow: .25cqw .25cqw 0 #121a3a, -.15cqw 0 0 #121a3a, 0 -.15cqw 0 #121a3a;
 }
 .hud-meter { display: flex; flex-direction: column; gap: .7cqw; min-width: 0; }
 .hud-row { display: flex; align-items: center; justify-content: space-between; gap: .6cqw; }
@@ -156,7 +155,8 @@ button:focus-visible { outline: 3px solid var(--wool); outline-offset: 3px; }
 .meter {
   flex: 1; height: 2.8cqw; padding: .35cqw;
   border: .3cqw solid #cfe0ff; border-radius: .5cqw;
-  background: #0b1128; overflow: hidden;
+  background: rgba(11,17,40,.85); overflow: hidden;
+  box-shadow: .25cqw .25cqw 0 #121a3a;
 }
 .meter-fill {
   display: block; height: 100%;
