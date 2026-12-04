@@ -82,8 +82,8 @@ button:focus-visible { outline: 3px solid var(--wool); outline-offset: 3px; }
 }
 .screen {
   position: absolute;
-  left: 25.95%; top: 36.6%; width: 47.8%; height: 35.6%; /* green area + a hair, so the glass covers it all */
-  border-radius: 1.6cqw; /* the bezel photo hides the corners */
+  left: 24%; top: 35.75%; width: 52.2%; height: 38%; /* the whole dark bezel window, measured, inset ~3px */
+  border-radius: 10% 10% 14% 14% / 10% 10% 14% 14%; /* rounded-TV window of the photo */
   overflow: hidden;
   background: #eceef3;
 }
