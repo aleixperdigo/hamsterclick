@@ -214,7 +214,8 @@ button:focus-visible { outline: 3px solid var(--wool); outline-offset: 3px; }
   color: #081226; background: #a9d6ff;
   box-shadow: 0 0 1cqw rgba(140,200,255,.75);
 }
-.dial-stop:hover .dial-label { color: #dfe9ff; }
+/* hover only on the unlit ones: after a click the pointer is still over the lit label */
+@media (hover: hover) { .dial-stop:not(.on):hover .dial-label { color: #dfe9ff; } }
 
 /* ── cursor ─────────────────────────────────────────────────────────── */
 @media (hover: hover) and (pointer: fine) {

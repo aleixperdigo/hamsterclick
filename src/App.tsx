@@ -30,7 +30,7 @@ export default function App() {
   const music = useMusic(0.28)
   const hamster = useHamster()
   const [tool, setTool] = useState<Tool>('tickle')
-  const [res, setResRaw] = useState<Res>('hd')
+  const [res, setResRaw] = useState<Res>('16')
   const [resChanges, setResChanges] = useState(0)
   const setRes = (r: Res | ((r: Res) => Res)) => { setResRaw(r); setResChanges(n => n + 1) }
   const [pressed, setPressed] = useState(false)
