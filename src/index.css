@@ -82,8 +82,8 @@ button:focus-visible { outline: 3px solid var(--wool); outline-offset: 3px; }
 }
 .screen {
   position: absolute;
-  left: 25.86%; top: 36.55%; width: 47.86%; height: 35.66%;
-  border-radius: 2.7cqw;
+  left: 26.09%; top: 36.77%; width: 47.52%; height: 35.23%; /* green area inset 1px */
+  border-radius: 2.45cqw; /* ~40px corner of the green, measured */
   overflow: hidden;
   background: #eceef3;
 }
