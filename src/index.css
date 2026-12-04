@@ -17,6 +17,8 @@
   --bad: #c8452f;
   --display: 'Fraunces', Georgia, serif;
   --text: 'Bricolage Grotesque', 'Helvetica Neue', sans-serif;
+  --pixel: 'Press Start 2P', monospace;  /* labels, score pops */
+  --vcr: 'VT323', monospace;             /* numbers, hints */
   --radius: clamp(18px, 2.6vmin, 32px);
 }
 
@@ -105,49 +107,69 @@ button:focus-visible { outline: 3px solid var(--wool); outline-offset: 3px; }
 
 .res-toast {
   position: absolute; z-index: 2; left: 50%; top: 50%; translate: -50% -50%;
-  font-family: var(--display); font-weight: 800; font-size: 6.8cqw; color: #fff;
-  text-shadow: 0 .3cqw 0 var(--ink), 0 0 2cqw rgba(0,0,0,.4);
+  font-family: var(--pixel); font-size: 3.6cqw; color: #fff;
+  text-shadow: .4cqw .4cqw 0 #121a3a, 0 0 2cqw rgba(0,0,0,.4);
   pointer-events: none; opacity: 0;
   animation: toast 1s ease-out;
 }
 @keyframes toast { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
 
+/* In-screen UI: retro OSD panels, pixel type. */
 .mood {
-  position: absolute; z-index: 2; top: 1.6cqw; left: 50%; translate: -50% 0;
-  display: inline-flex; align-items: center; gap: .8cqw;
-  padding: .6cqw 1.6cqw .6cqw 1.2cqw;
-  border-radius: 999px;
-  background: rgba(251,251,253,.9);
-  font-size: 2.5cqw; font-weight: 700; white-space: nowrap;
+  position: absolute; z-index: 2; top: 1.8cqw; left: 50%; translate: -50% 0;
+  display: inline-flex; align-items: center; gap: .9cqw;
+  padding: .5cqw 1.4cqw .6cqw 1.1cqw;
+  border: .35cqw solid #cfe0ff; border-radius: .7cqw;
+  background: #121a3a; color: #e9f0ff;
+  box-shadow: .4cqw .4cqw 0 rgba(8,12,30,.7);
+  font-family: var(--vcr); font-size: 3.6cqw; line-height: 1; letter-spacing: .04em;
+  text-transform: uppercase; white-space: nowrap;
   pointer-events: none;
   opacity: 0; translate: -50% -40%;
   transition: opacity .25s, translate .25s, background-color .2s, color .2s;
 }
 .mood.is-shown { opacity: 1; translate: -50% 0; }
-.mood-dot { width: 1.1cqw; height: 1.1cqw; border-radius: 50%; background: var(--wool-light); }
-.mood--good .mood-dot { background: var(--wool); }
-.mood--ask { background: var(--amber-light); }
-.mood--ask .mood-dot { background: var(--ink); animation: blink 1s ease-in-out infinite; }
-.mood--bad { background: var(--bad); color: #fff; }
-.mood--bad .mood-dot { background: #fff; }
+.mood-dot { width: 1.1cqw; height: 1.1cqw; background: var(--wool-light); } /* square = pixel */
+.mood--ask { border-color: #ffd36b; color: #ffe39a; }
+.mood--ask .mood-dot { background: #ffd36b; animation: blink 1s steps(1) infinite; }
+.mood--bad { border-color: #ff7a6b; color: #ffb3a8; background: #3a1220; }
+.mood--bad .mood-dot { background: #ff7a6b; }
 @keyframes blink { 50% { opacity: .2; } }
 
-/* counters printed on the LCD, bottom edge */
+/* counters printed on the LCD, bottom edge: two OSD rows with segmented bars */
 .hud {
-  position: absolute; z-index: 2; left: 0; right: 0; bottom: 0;
-  display: grid; grid-template-columns: 1fr 1fr; gap: 2.4cqw;
-  padding: 1.6cqw 2.4cqw 1.6cqw;
-  background: linear-gradient(transparent, rgba(24,33,58,.72) 45%);
-  color: #e6ecf7; pointer-events: none;
+  position: absolute; z-index: 2; left: 2.2cqw; right: 2.2cqw; bottom: 2cqw;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 1.4cqw;
+  padding: 1cqw 1.2cqw 1.1cqw;
+  border: .35cqw solid #cfe0ff; border-radius: .9cqw;
+  background: rgba(18,26,58,.9);
+  box-shadow: .4cqw .4cqw 0 rgba(8,12,30,.6);
+  color: #e9f0ff; pointer-events: none;
 }
-.hud-meter { display: flex; flex-direction: column; gap: .8cqw; }
-.hud-row { display: flex; align-items: baseline; justify-content: space-between; }
-.hud-label { font-size: 1.65cqw; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; opacity: .8; }
-.hud-count { font-family: var(--display); font-weight: 800; font-size: 3.2cqw; line-height: 1; font-variant-numeric: tabular-nums; color: #fff; }
-.meter { height: .8cqw; border-radius: 999px; background: rgba(255,255,255,.18); overflow: hidden; }
-.meter-fill { display: block; height: 100%; border-radius: inherit; transition: width .2s ease-out; }
-.hud-meter--tickle .meter-fill { background: var(--wool-light); }
-.hud-meter--feed .meter-fill { background: var(--amber-light); }
+.hud-meter { display: flex; flex-direction: column; gap: .7cqw; min-width: 0; }
+.hud-row { display: flex; align-items: center; justify-content: space-between; gap: .6cqw; }
+.hud-label { font-family: var(--pixel); font-size: 1.4cqw; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; display: flex; align-items: center; gap: .5cqw; }
+.hud-chev { font-family: var(--vcr); font-size: 2.4cqw; letter-spacing: -.1em; }
+.hud-spark { font-size: 1.7cqw; }
+.hud-parties { font-family: var(--pixel); font-size: 1.3cqw; color: #ffd36b; }
+.hud-bar { display: flex; align-items: center; gap: .8cqw; }
+.meter {
+  flex: 1; height: 2.8cqw; padding: .35cqw;
+  border: .3cqw solid #cfe0ff; border-radius: .5cqw;
+  background: #0b1128; overflow: hidden;
+}
+.meter-fill {
+  display: block; height: 100%;
+  /* chunky blocks with a gap, like an LED bar */
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 1.1cqw, transparent 1.1cqw 1.5cqw);
+          mask: repeating-linear-gradient(90deg, #000 0 1.1cqw, transparent 1.1cqw 1.5cqw);
+  transition: width .2s steps(4, end);
+}
+.hud-count { font-family: var(--vcr); font-size: 4.6cqw; line-height: .75; font-variant-numeric: tabular-nums; min-width: 4.5cqw; text-align: right; }
+.hud-meter--tickle .hud-chev, .hud-meter--tickle .hud-spark, .hud-meter--tickle .hud-count { color: #8fd0ff; }
+.hud-meter--feed .hud-chev, .hud-meter--feed .hud-spark, .hud-meter--feed .hud-count { color: #ffd36b; }
+.hud-meter--tickle .meter-fill { background: linear-gradient(#bfe6ff 0 30%, #4aa8f0 30%); }
+.hud-meter--feed .meter-fill { background: linear-gradient(#fff0a8 0 30%, #f2b134 30%); }
 
 /* Controls over the photo's buttons (centres measured on the image). */
 .tool-btn {
@@ -245,11 +267,10 @@ button:focus-visible { outline: 3px solid var(--wool); outline-offset: 3px; }
 /* ── fx ─────────────────────────────────────────────────────────────── */
 .fx-plus {
   position: absolute;
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: clamp(26px, 4.4vmin, 44px);
-  color: var(--ink);
-  text-shadow: 0 0 0 transparent, 2px 2px 0 var(--card), -2px -2px 0 var(--card), 2px -2px 0 var(--card), -2px 2px 0 var(--card);
+  font-family: var(--pixel); /* score pops match the OSD */
+  font-size: clamp(16px, 2.8vmin, 28px);
+  color: #ffe39a;
+  text-shadow: 3px 3px 0 #121a3a, -2px 0 0 #121a3a, 0 -2px 0 #121a3a, 2px 0 0 #121a3a, 0 2px 0 #121a3a;
   animation: fx-rise 0.9s ease-out forwards;
   transform: translate(-50%, -50%);
   pointer-events: none;

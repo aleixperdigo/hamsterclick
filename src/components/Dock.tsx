@@ -69,11 +69,14 @@ function Meter({ id, label, count, target }: { id: Tool; label: string; count: n
   return (
     <div className={`hud-meter hud-meter--${id}`} title={`${target - (count % target)} to the next party`}>
       <span className="hud-row">
-        <span className="hud-label">{label}{parties > 0 && ` ×${parties}`}</span>
-        <span className="hud-count">{count}</span>
+        <span className="hud-label">{label}<span className="hud-chev" aria-hidden>{'>>>'}</span><span className="hud-spark" aria-hidden>✦</span></span>
+        {parties > 0 && <span className="hud-parties">x{parties}</span>}
       </span>
-      <span className="meter" aria-hidden>
-        <span className="meter-fill" style={{ width: `${((count % target) / target) * 100}%` }} />
+      <span className="hud-bar">
+        <span className="meter" aria-hidden>
+          <span className="meter-fill" style={{ width: `${((count % target) / target) * 100}%` }} />
+        </span>
+        <span className="hud-count">{count}</span>
       </span>
     </div>
   )
