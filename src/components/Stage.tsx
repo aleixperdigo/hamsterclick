@@ -29,9 +29,9 @@ function sheet(name: SpriteName) {
 
 // Convex glass: each output pixel samples the frame closer to the centre,
 // so the middle bulges and the edges are squeezed out to the bezel.
-// rs = rd * (LENS_A + LENS_B * rd²): ~40% magnified in the middle, 1:1 at the
+// rs = rd * (LENS_A + LENS_B * rd²): ~30% magnified in the middle, 1:1 at the
 // edge midpoints, corners clamp to the frame's edge.
-const LENS_A = 0.6, LENS_B = 1 - LENS_A
+const LENS_A = 0.7, LENS_B = 1 - LENS_A
 const MAX_PX = 640
 let lut: { size: number; map: Int32Array } | null = null
 function lensMap(size: number) {
