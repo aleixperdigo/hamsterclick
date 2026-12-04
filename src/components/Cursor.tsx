@@ -1,41 +1,25 @@
 import { useEffect, useState } from 'react'
-import { HAND_OPEN_DATAURI, HAND_CLOSED_DATAURI, BURGER_DATAURI } from '../game/iconData'
-import type { Tool } from './Sidebar'
+import { FEATHER_DATAURI, SEED_DATAURI } from '../game/iconData'
+import type { Tool } from './Dock'
 
-interface CursorProps {
-  tool: Tool
-  closed: boolean   // hand "squeeze" state on click
-}
-
-export function Cursor({ tool, closed }: CursorProps) {
-  const [pos, setPos] = useState({ x: -100, y: -100 })
+// Custom cursor: the active tool follows the pointer. `pressed` gives the
+// feather a quick flick on click. Hidden on touch devices via CSS.
+export function Cursor({ tool, pressed }: { tool: Tool; pressed: boolean }) {
+  const [pos, setPos] = useState({ x: -200, y: -200 })
 
   useEffect(() => {
-    const onMove = (e: MouseEvent) => setPos({ x: e.clientX, y: e.clientY })
-    window.addEventListener('mousemove', onMove)
-    return () => window.removeEventListener('mousemove', onMove)
+    const onMove = (e: PointerEvent) => setPos({ x: e.clientX, y: e.clientY })
+    window.addEventListener('pointermove', onMove)
+    return () => window.removeEventListener('pointermove', onMove)
   }, [])
-
-  const isBurger = tool === 'burger'
-  const bg = isBurger ? BURGER_DATAURI : (closed ? HAND_CLOSED_DATAURI : HAND_OPEN_DATAURI)
-  const size = isBurger ? '14vmin' : '12vmin'
-  const transform = closed && !isBurger
-    ? 'translate(-50%, -50%) scale(0.85)'
-    : 'translate(-50%, -50%)'
 
   return (
     <div
-      className="custom-cursor"
+      className={`custom-cursor ${pressed ? 'is-pressed' : ''}`}
       style={{
         left: pos.x,
         top: pos.y,
-        width: size,
-        height: size,
-        backgroundImage: bg,
-        backgroundRepeat: 'no-repeat',
-        backgroundPosition: 'center',
-        backgroundSize: 'contain',
-        transform,
+        backgroundImage: tool === 'feed' ? SEED_DATAURI : FEATHER_DATAURI,
       }}
     />
   )

@@ -1,65 +1,94 @@
-import { forwardRef } from 'react'
+import { forwardRef, useEffect, useRef } from 'react'
 import { SPRITES, type SpriteName } from '../game/sprites'
+
+// Screen resolution switch. Pixel modes redraw the current frame into a tiny
+// canvas with a reduced palette and blow it up with nearest-neighbour.
+export type Res = 'hd' | '16' | '8'
+const PIXEL: Record<Exclude<Res, 'hd'>, { size: number; bits: [number, number, number] }> = {
+  '16': { size: 64, bits: [4, 4, 4] }, // SNES-ish: chunky but readable
+  '8': { size: 32, bits: [3, 3, 2] },  // RGB332
+}
 
 interface StageProps {
   current: SpriteName
   frame: number
+  res: Res
   shake?: boolean
-  /** Fires on press (pointer-down), not on release. Wanted for clicker
-   * snappiness — penalty animations should kick in the instant the user
-   * commits the click, not after release. */
+  /** Fires on press, not release: clicker snappiness. */
   onPointerDown?: (e: React.PointerEvent<HTMLDivElement>) => void
 }
 
+const images: Partial<Record<SpriteName, HTMLImageElement>> = {}
+function sheet(name: SpriteName) {
+  if (!images[name]) {
+    images[name] = new Image()
+    images[name]!.src = SPRITES[name].url
+  }
+  return images[name]!
+}
+
+function PixelScreen({ current, frame, res }: { current: SpriteName; frame: number; res: Exclude<Res, 'hd'> }) {
+  const ref = useRef<HTMLCanvasElement>(null)
+  useEffect(() => {
+    const c = ref.current
+    const img = sheet(current)
+    if (!c) return
+    const draw = () => {
+      const { size, bits } = PIXEL[res]
+      const ctx = c.getContext('2d', { willReadFrequently: true })
+      if (!ctx || !img.naturalWidth) return
+      c.width = c.height = size
+      const fw = img.naturalWidth / SPRITES[current].frames
+      ctx.imageSmoothingEnabled = true
+      ctx.drawImage(img, frame * fw, 0, fw, img.naturalHeight, 0, 0, size, size)
+      const px = ctx.getImageData(0, 0, size, size)
+      const d = px.data
+      const step = bits.map(b => 255 / ((1 << b) - 1))
+      for (let i = 0; i < d.length; i += 4) {
+        for (let k = 0; k < 3; k++) d[i + k] = Math.round(Math.round(d[i + k] / step[k]) * step[k])
+      }
+      ctx.putImageData(px, 0, 0)
+    }
+    if (img.complete) draw()
+    else img.addEventListener('load', draw, { once: true })
+    return () => img.removeEventListener('load', draw)
+  }, [current, frame, res])
+  return <canvas ref={ref} className="pixel-screen" aria-hidden />
+}
+
 /**
- * Renders one persistent <div> per sprite with `backgroundImage` set at mount
- * and never changed. All divs stay laid out and painted; only `opacity`
- * differs between active (1) and inactive (0). Opacity flips are GPU
- * composite-only — no layout, no repaint — so chained clips (e.g. the dance
- * intro→main→outro chain) hand off without any perceptible hitch.
+ * One persistent layer per sprite, background set once; only opacity flips
+ * between clips (composite-only), so chained clips hand off without a hitch.
  */
 export const Stage = forwardRef<HTMLDivElement, StageProps>(function Stage(
-  { current, frame, shake, onPointerDown }, ref
+  { current, frame, res, shake, onPointerDown }, ref
 ) {
   return (
     <main
       ref={ref}
       onPointerDown={onPointerDown}
-      className={[
-        'relative bg-halftone-turquoise border-[0.5vmin] border-navy',
-        'flex items-center justify-center overflow-hidden',
-        'flex-1 aspect-square w-full min-h-0 touch-tap-area',
-        shake ? 'stage-shake' : '',
-      ].join(' ')}
+      className={`stage touch-tap-area ${shake ? 'stage-shake' : ''}`}
+      aria-label="Hamster. Click to use the selected tool."
     >
-      <div className="relative w-[92%] h-[92%] flex items-center justify-center">
-        {(Object.entries(SPRITES) as [SpriteName, typeof SPRITES[SpriteName]][]).map(
-          ([name, def]) => {
-            const isActive = name === current
-            // Only the active sprite advances frames; the others stay at 0.
-            const posX = isActive ? (frame / (def.frames - 1)) * 100 : 0
-            return (
-              <div
-                key={name}
-                className="hamster-sprite absolute inset-0 w-full h-full pointer-events-none"
-                style={{
-                  backgroundImage: `url('${def.url}')`,
-                  // background-size scales the full sprite-sheet so each frame
-                  // is exactly the container width — works for any frame count
-                  // (60 for the standard clips, 96 for dance1, 57 for dance2…).
-                  backgroundSize: `${def.frames * 100}% 100%`,
-                  backgroundPositionX: `${posX}%`,
-                  opacity: isActive ? 1 : 0,
-                }}
-              />
-            )
-          }
-        )}
-      </div>
-      <div className="absolute top-0 left-0 w-[3vmin] h-[3vmin] bg-navy corner-tl" />
-      <div className="absolute top-0 right-0 w-[3vmin] h-[3vmin] bg-navy corner-tr" />
-      <div className="absolute bottom-0 left-0 w-[3vmin] h-[3vmin] bg-navy corner-bl" />
-      <div className="absolute bottom-0 right-0 w-[3vmin] h-[3vmin] bg-navy corner-br" />
+      {(Object.entries(SPRITES) as [SpriteName, typeof SPRITES[SpriteName]][]).map(
+        ([name, def]) => {
+          const isActive = name === current
+          const posX = isActive ? (frame / (def.frames - 1)) * 100 : 0
+          return (
+            <div
+              key={name}
+              className="hamster-sprite"
+              style={{
+                backgroundImage: `url('${def.url}')`,
+                backgroundSize: `${def.frames * 100}% 100%`,
+                backgroundPositionX: `${posX}%`,
+                opacity: isActive ? 1 : 0,
+              }}
+            />
+          )
+        }
+      )}
+      {res !== 'hd' && <PixelScreen current={current} frame={frame} res={res} />}
     </main>
   )
 })

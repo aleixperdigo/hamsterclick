@@ -1,13 +1,23 @@
 @import "tailwindcss";
 
-@theme {
-  --color-pink: #f0a9c0;
-  --color-pink-deep: #d77a9a;
-  --color-turquoise: #5dd6c8;
-  --color-turquoise-deep: #3aa89c;
-  --color-navy: #1c2a36;
-  --color-cream: #f4e9d6;
-  --color-mustard: #ffd166;
+/* Palette pulled from the hamster itself: wool blues, amber eyes, the cool
+ * studio sweep it was shot on, and seed cream. */
+:root {
+  --sweep: #e4e7ee;
+  --paper: #f4f5f8;
+  --card: #fbfbfd;
+  --ink: #1f2b44;
+  --ink-soft: #5d6781;
+  --line: #d3d8e3;
+  --wool: #5b86d6;
+  --wool-deep: #2f5bb0;
+  --wool-light: #a9c6ef;
+  --amber: #d98a1f;
+  --amber-light: #f2b45a;
+  --bad: #c8452f;
+  --display: 'Fraunces', Georgia, serif;
+  --text: 'Bricolage Grotesque', 'Helvetica Neue', sans-serif;
+  --radius: clamp(18px, 2.6vmin, 32px);
 }
 
 * { box-sizing: border-box; }
@@ -15,86 +25,225 @@
 html, body, #root {
   height: 100%;
   margin: 0;
-  padding: 0;
-  font-family: 'Helvetica Neue', 'Arial Black', sans-serif;
-  background: var(--color-pink);
-  color: var(--color-navy);
   overflow: hidden;
+  background: #000; /* matches the shell photo's backdrop */
+  color: var(--ink);
+  font-family: var(--text);
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Hide native cursor everywhere on hover-capable devices — custom cursor
- * takes over. On touch devices there is no cursor concept so we skip this
- * override (otherwise it would leak into accessibility tools / screen
- * readers).  */
+button { font: inherit; color: inherit; }
+button:focus-visible { outline: 3px solid var(--wool); outline-offset: 3px; }
+
+/* ── layout: a toy with a screen ───────────────────────────────────── */
+.app {
+  height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+}
+
+.top-actions { position: fixed; top: 12px; right: 12px; display: flex; gap: 6px; z-index: 20; }
+.chip-btn {
+  white-space: nowrap;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.chip-btn:hover { border-color: var(--ink); }
+.credits { position: relative; }
+.credits-pop {
+  position: absolute; right: 0; top: calc(100% + 8px);
+  width: min(280px, 80vw);
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  padding: 14px 16px;
+  box-shadow: 0 18px 40px -18px rgba(31, 43, 68, .35);
+  font-size: 13px; line-height: 1.5;
+}
+.credits-pop p { margin: 0 0 8px; }
+.credits-what { color: var(--ink-soft); }
+.credits-who { font-family: var(--display); font-weight: 700; font-size: 17px; }
+.credits-pop a { color: var(--wool-deep); }
+
+/* The toy is a photo (public/shell.webp, Nano Banana 2.1). Screen and
+ * controls are laid over it in % of the photo, measured off its green screen
+ * and buttons. cqw = % of the device width. */
+.device {
+  position: relative;
+  container-type: inline-size;
+  width: min(98vw, calc((100dvh - 40px) * 1652 / 2200));
+  aspect-ratio: 1652 / 2200;
+  background: center / 100% 100% no-repeat;
+}
+.screen {
+  position: absolute;
+  left: 25.86%; top: 36.55%; width: 47.86%; height: 35.66%;
+  border-radius: 2.7cqw;
+  overflow: hidden;
+  background: #eceef3;
+}
+.stage { position: absolute; inset: 0; }
+.screen::after { /* glass glare */
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 3;
+  background: linear-gradient(135deg, rgba(255,255,255,.3) 0%, transparent 24%),
+              radial-gradient(120% 120% at 50% 50%, transparent 60%, rgba(10,20,50,.35));
+}
+.screen.res-16::before, .screen.res-8::before { /* LCD scanlines in pixel modes */
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(10,20,50,.12) 0 1px, transparent 1px 3px);
+}
+.hamster-sprite { position: absolute; inset: 0; background-repeat: no-repeat; pointer-events: none; }
+.pixel-screen { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
+
+.res-toast {
+  position: absolute; z-index: 2; left: 50%; top: 50%; translate: -50% -50%;
+  font-family: var(--display); font-weight: 800; font-size: 6.8cqw; color: #fff;
+  text-shadow: 0 .3cqw 0 var(--ink), 0 0 2cqw rgba(0,0,0,.4);
+  pointer-events: none; opacity: 0;
+  animation: toast 1s ease-out;
+}
+@keyframes toast { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
+
+.mood {
+  position: absolute; z-index: 2; top: 1.6cqw; left: 50%; translate: -50% 0;
+  display: inline-flex; align-items: center; gap: .8cqw;
+  padding: .6cqw 1.6cqw .6cqw 1.2cqw;
+  border-radius: 999px;
+  background: rgba(251,251,253,.9);
+  font-size: 2.5cqw; font-weight: 700; white-space: nowrap;
+  pointer-events: none;
+  transition: background-color .2s, color .2s;
+}
+.mood-dot { width: 1.1cqw; height: 1.1cqw; border-radius: 50%; background: var(--wool-light); }
+.mood--good .mood-dot { background: var(--wool); }
+.mood--ask { background: var(--amber-light); }
+.mood--ask .mood-dot { background: var(--ink); animation: blink 1s ease-in-out infinite; }
+.mood--bad { background: var(--bad); color: #fff; }
+.mood--bad .mood-dot { background: #fff; }
+@keyframes blink { 50% { opacity: .2; } }
+
+/* counters printed on the LCD, bottom edge */
+.hud {
+  position: absolute; z-index: 2; left: 0; right: 0; bottom: 0;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 2.4cqw;
+  padding: 1.6cqw 2.4cqw 1.6cqw;
+  background: linear-gradient(transparent, rgba(24,33,58,.72) 45%);
+  color: #e6ecf7; pointer-events: none;
+}
+.hud-meter { display: flex; flex-direction: column; gap: .8cqw; }
+.hud-row { display: flex; align-items: baseline; justify-content: space-between; }
+.hud-label { font-size: 1.65cqw; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; opacity: .8; }
+.hud-count { font-family: var(--display); font-weight: 800; font-size: 3.2cqw; line-height: 1; font-variant-numeric: tabular-nums; color: #fff; }
+.meter { height: .8cqw; border-radius: 999px; background: rgba(255,255,255,.18); overflow: hidden; }
+.meter-fill { display: block; height: 100%; border-radius: inherit; transition: width .2s ease-out; }
+.hud-meter--tickle .meter-fill { background: var(--wool-light); }
+.hud-meter--feed .meter-fill { background: var(--amber-light); }
+
+/* Controls over the photo's buttons (centres measured on the image). */
+.tool-btn {
+  position: absolute; translate: -50% -50%;
+  top: 84.93%; width: 9.4cqw; aspect-ratio: 1;
+  border-radius: 50%; border: none; padding: 0;
+  display: grid; place-items: center;
+  background: transparent;
+  transition: transform .08s, background-color .08s;
+}
+.tool--tickle { left: 29.91%; }
+.tool--feed { left: 71.14%; }
+.tool-btn:hover { background: rgba(255,255,255,.12); }
+.tool-btn:active { transform: scale(.92); background: rgba(10,20,50,.25); }
+/* selected = latched down, like a real toggle: no ring, just sunk in */
+.tool-btn.is-active { transform: scale(.94); box-shadow: inset 0 .7cqw 1.4cqw rgba(10,20,50,.5); }
+.tool-btn.is-wanted { animation: wiggle .9s ease-in-out infinite; }
+@keyframes wiggle {
+  0%, 100% { rotate: 0deg; }
+  25% { rotate: -8deg; }
+  75% { rotate: 8deg; }
+}
+.tool-icon { width: 84%; height: 84%; pointer-events: none; filter: drop-shadow(0 .15cqw 0 rgba(255,255,255,.6)); }
+
+/* rotary resolution dial in the centre hole: 3 labelled detents, click a
+ * label to jump there or the knob to step to the next one. */
+.dial {
+  position: absolute; left: 50.13%; top: 86.92%; translate: -50% -50%;
+  width: 11.9cqw; aspect-ratio: 1;
+}
+.dial-cap {
+  position: absolute; inset: 14%; border-radius: 50%;
+  border: none; padding: 0; cursor: pointer;
+  background: radial-gradient(circle at 35% 30%, #4a5a86, #1a2444 70%);
+  box-shadow: 0 .4cqw .6cqw rgba(0,0,0,.6), inset 0 .2cqw .3cqw rgba(255,255,255,.25);
+  rotate: calc((var(--i) - 1) * 60deg);
+  transition: rotate .18s cubic-bezier(.3,1.5,.5,1);
+}
+.dial-cap::after { /* pointer notch */
+  content: ''; position: absolute; left: 50%; top: 8%; translate: -50% 0;
+  width: 14%; height: 30%; border-radius: 999px; background: #dfe9ff;
+}
+.dial-cap:active { scale: .95; }
+.dial-stop {
+  position: absolute; left: 50%; top: 50%;
+  width: 0; height: 0; border: none; padding: 0; background: none; cursor: pointer;
+  rotate: calc((var(--t) - 1) * 60deg);
+}
+.dial-tick {
+  position: absolute; width: 1cqw; aspect-ratio: 1; border-radius: 50%;
+  translate: -50% calc(-50% - 5.2cqw);
+  background: rgba(223,233,255,.35);
+}
+.dial-label {
+  position: absolute; translate: -50% calc(-50% - 7.4cqw);
+  rotate: calc((var(--t) - 1) * -60deg); /* keep text upright */
+  padding: .5cqw .8cqw; border-radius: 999px;
+  background: rgba(15,22,45,.85); /* readable on the dark slot and on the pearl rim */
+  font-size: 1.9cqw; font-weight: 800; letter-spacing: .04em; line-height: 1;
+  color: rgba(223,233,255,.5);
+}
+.dial-stop.on .dial-tick { background: #9fd0ff; box-shadow: 0 0 1cqw #9fd0ff; }
+.dial-stop.on .dial-label { /* lit like a backlit LED tag */
+  color: #081226; background: #a9d6ff;
+  box-shadow: 0 0 1cqw rgba(140,200,255,.75);
+}
+.dial-stop:hover .dial-label { color: #dfe9ff; }
+
+/* ── cursor ─────────────────────────────────────────────────────────── */
 @media (hover: hover) and (pointer: fine) {
-  body, body * { cursor: none !important; }
+  .stage, .stage * { cursor: none; }
 }
+.custom-cursor {
+  position: fixed; z-index: 9999; pointer-events: none;
+  width: clamp(44px, 7vmin, 72px); aspect-ratio: 1;
+  background: no-repeat center / contain;
+  transform: translate(-30%, -70%);
+  transition: transform .12s ease-out;
+  filter: drop-shadow(0 6px 6px rgba(31, 43, 68, .25));
+}
+.custom-cursor.is-pressed { transform: translate(-30%, -70%) rotate(-18deg) scale(.88); }
+/* the custom cursor only shows over the stage; elsewhere use the system one */
+.app:has(.stage:not(:hover)) .custom-cursor { opacity: 0; }
 
-/* Touch / mobile tweaks */
 @media (hover: none), (pointer: coarse) {
-  /* No mouse → the custom cursor div has no `mousemove` to follow and would
-   * sit invisibly at its initial off-screen position. Make it explicit. */
-  .custom-cursor { display: none !important; }
-
-  /* Disable browser double-tap-zoom delay on the stage and avoid accidental
-   * scroll triggers when the user spam-taps. */
+  .custom-cursor { display: none; }
   .touch-tap-area {
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
     user-select: none;
   }
-
-  /* `hover:` styles get "stuck" after a tap on touch devices. Suppress them
-   * so a recently-tapped slot doesn't keep its hover-scale forever. */
-  .slot:hover,
-  button:hover { transform: none !important; background-color: revert !important; }
 }
 
-/* halftone dot patterns reused as utility */
-.bg-halftone-pink {
-  background:
-    radial-gradient(circle at 1px 1px, rgba(28,42,54,0.18) 1px, transparent 1.6px),
-    var(--color-pink);
-  background-size: 6px 6px, 100% 100%;
-}
-.bg-halftone-pink-deep {
-  background:
-    radial-gradient(circle at 1px 1px, rgba(28,42,54,0.2) 1px, transparent 1.6px),
-    var(--color-pink-deep);
-  background-size: 5px 5px, 100% 100%;
-}
-.bg-halftone-turquoise {
-  background:
-    radial-gradient(circle at 1px 1px, rgba(28,42,54,0.15) 1px, transparent 1.6px),
-    var(--color-turquoise);
-  background-size: 5px 5px, 100% 100%;
-}
-
-/* corner triangles for the stage */
-.corner-tl { clip-path: polygon(0 0, 100% 0, 0 100%); }
-.corner-tr { clip-path: polygon(0 0, 100% 0, 100% 100%); }
-.corner-bl { clip-path: polygon(0 0, 0 100%, 100% 100%); }
-.corner-br { clip-path: polygon(100% 0, 100% 100%, 0 100%); }
-
-/* sprite player — background-size is set per-instance in Stage.tsx so it
- * scales correctly with each clip's frame count. */
-.hamster-sprite {
-  background-repeat: no-repeat;
-  background-position: 0% 0%;
-  filter: contrast(1.05) saturate(1.1);
-}
-
-/* +1 popups */
+/* ── fx ─────────────────────────────────────────────────────────────── */
 .fx-plus {
   position: absolute;
-  font-family: 'Arial Black', sans-serif;
-  font-weight: 900;
-  font-size: 4vmin;
-  color: var(--color-cream);
-  text-shadow:
-    0.3vmin 0 0 var(--color-navy), -0.3vmin 0 0 var(--color-navy),
-    0 0.3vmin 0 var(--color-navy), 0 -0.3vmin 0 var(--color-navy),
-    0.4vmin 0.4vmin 0 var(--color-pink-deep);
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(26px, 4.4vmin, 44px);
+  color: var(--ink);
+  text-shadow: 0 0 0 transparent, 2px 2px 0 var(--card), -2px -2px 0 var(--card), 2px -2px 0 var(--card), -2px 2px 0 var(--card);
   animation: fx-rise 0.9s ease-out forwards;
   transform: translate(-50%, -50%);
   pointer-events: none;
@@ -105,30 +254,14 @@ html, body, #root {
   100% { opacity: 0; transform: translate(-50%, -260%) scale(1); }
 }
 
-/* shake on stage when laughing */
 .stage-shake { animation: shake 0.25s linear infinite; }
 @keyframes shake {
   0%, 100% { transform: translate(0, 0); }
-  25% { transform: translate(-0.4vmin, 0.3vmin); }
-  50% { transform: translate(0.4vmin, -0.3vmin); }
-  75% { transform: translate(-0.3vmin, -0.4vmin); }
+  25% { transform: translate(-3px, 2px); }
+  50% { transform: translate(3px, -2px); }
+  75% { transform: translate(-2px, -3px); }
 }
 
-/* slot pulse hint when hungry */
-.slot-pulse {
-  animation: pulse-hint 0.7s ease-in-out infinite;
-}
-@keyframes pulse-hint {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(255,255,255,0.9); transform: scale(1); }
-  50% { box-shadow: 0 0 0 1.2vmin rgba(255,255,255,0); transform: scale(1.08); }
-}
-
-/* cursor base */
-.custom-cursor {
-  position: fixed;
-  pointer-events: none;
-  z-index: 9999;
-  transform: translate(-50%, -50%);
-  image-rendering: pixelated;
-  transition: transform 0.08s;
+@media (prefers-reduced-motion: reduce) {
+  .stage-shake, .tool-btn.is-wanted, .mood--ask .mood-dot { animation: none; }
 }

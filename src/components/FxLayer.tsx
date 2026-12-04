@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { BURGER_DATAURI } from '../game/iconData'
+import { SEED_DATAURI } from '../game/iconData'
 
 export interface FxApi {
   /** Tickle "+1" — rises straight up and fades out (existing behavior). */
@@ -90,14 +90,13 @@ export function FxLayer({ apiRef }: FxLayerProps) {
       spawnBurgerThrow(x0, y0, x1, y1, onLand) {
         const el = document.createElement('div')
         el.style.position = 'absolute'
-        el.style.width = '8vmin'
-        el.style.height = '8vmin'
+        el.style.width = '5vmin'
+        el.style.height = '5vmin'
         el.style.pointerEvents = 'none'
-        el.style.backgroundImage = BURGER_DATAURI
+        el.style.backgroundImage = SEED_DATAURI
         el.style.backgroundRepeat = 'no-repeat'
         el.style.backgroundPosition = 'center'
         el.style.backgroundSize = 'contain'
-        el.style.imageRendering = 'pixelated'
         el.style.left = `${x0}px`
         el.style.top = `${y0}px`
         el.style.transform = 'translate(-50%, -50%)'
