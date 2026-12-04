@@ -5,7 +5,6 @@ export type Tool = 'tickle' | 'feed'
 export const RES_STEPS: { id: Res; label: string }[] = [
   { id: 'hd', label: 'HD' },
   { id: '16', label: '16b' },
-  { id: '8', label: '8b' },
 ]
 
 // Controls laid over the shell photo: two buttons and, in the hole between

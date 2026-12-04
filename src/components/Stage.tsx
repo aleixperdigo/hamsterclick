@@ -3,10 +3,9 @@ import { SPRITES, type SpriteName } from '../game/sprites'
 
 // Screen resolution switch. Pixel modes draw the frame into a tiny canvas
 // with a reduced palette, then blow it up with nearest-neighbour.
-export type Res = 'hd' | '16' | '8'
+export type Res = 'hd' | '16'
 const PIXEL: Record<Exclude<Res, 'hd'>, { size: number; bits: [number, number, number] }> = {
   '16': { size: 64, bits: [4, 4, 4] }, // SNES-ish: chunky but readable
-  '8': { size: 32, bits: [3, 3, 2] },  // RGB332
 }
 
 interface StageProps {
