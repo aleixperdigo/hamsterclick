@@ -77,12 +77,10 @@ export default function App() {
     prevGigLapRef.current = giggleLap
   }, [fedLap, giggleLap, hamster])
 
-  const handleStageClick = (e: React.PointerEvent<HTMLDivElement>) => {
-    const cx = e.clientX
-    const cy = e.clientY
-    setPressed(true)
-    setTimeout(() => setPressed(false), 140)
-
+  // One action for both inputs: clicking the hamster with the selected tool,
+  // or pressing a physical button (which also selects that tool).
+  // (cx, cy) is where the click came from: the seed is thrown from there.
+  const act = (tool: Tool, cx: number, cy: number) => {
     if (tool === 'feed') {
       // Wrong tool while bored → NO right away. peek() reads the ref so a
       // click on the same frame the bored loop starts isn't missed.
@@ -110,6 +108,20 @@ export default function App() {
       if (result === 'angry') fxRef.current?.spawnPlusFalling(cx, cy, '−1')
       else if (result === 'ok') fxRef.current?.spawnPlusFalling(cx, cy)
     }
+  }
+
+  const handleStageClick = (e: React.PointerEvent<HTMLDivElement>) => {
+    setPressed(true)
+    setTimeout(() => setPressed(false), 140)
+    act(tool, e.clientX, e.clientY)
+  }
+
+  const handleButton = (t: Tool, from: DOMRect) => {
+    setTool(t)
+    if (t === 'feed') { act(t, from.left + from.width / 2, from.top + from.height / 2); return }
+    // tickle: the +1 pops on the hamster's belly, not on the button
+    const r = stageRef.current?.getBoundingClientRect()
+    if (r) act(t, r.left + r.width / 2, r.top + r.height * 0.6)
   }
 
   const mood = moodFor(hamster.current, hamster.isHungry, hamster.isBored)
@@ -166,7 +178,7 @@ export default function App() {
           {resChanges > 0 && <span key={resChanges} className="res-toast" aria-hidden>{res === 'hd' ? 'HD' : `${res}-BIT`}</span>}
           <Hud giggles={hamster.giggles} fed={hamster.fed} target={TARGET} />
         </div>
-        <Dock tool={tool} onSelectTool={setTool} wants={wants} res={res} onRes={setRes} />
+        <Dock tool={tool} onPress={handleButton} wants={wants} res={res} onRes={setRes} />
       </div>
 
       <Cursor tool={tool} pressed={pressed} />

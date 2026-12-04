@@ -10,9 +10,10 @@ export const RES_STEPS: { id: Res; label: string }[] = [
 
 // Controls laid over the shell photo: two buttons and, in the hole between
 // them, a rotary resolution dial. The button the hamster asks for wiggles.
-export function Dock({ tool, onSelectTool, wants, res, onRes }: {
+export function Dock({ tool, onPress, wants, res, onRes }: {
   tool: Tool
-  onSelectTool: (t: Tool) => void
+  /** Pressing a button selects its tool AND does it once. */
+  onPress: (t: Tool, from: DOMRect) => void
   wants: Tool | null
   res: Res
   onRes: (r: Res) => void
@@ -22,7 +23,7 @@ export function Dock({ tool, onSelectTool, wants, res, onRes }: {
   return (
     <nav className="controls" aria-label="Controls">
       <ToolButton id="tickle" label="Tickle (1)" icon={<FeatherIcon className="tool-icon" />}
-        active={tool === 'tickle'} wanted={wants === 'tickle'} onSelect={onSelectTool} />
+        active={tool === 'tickle'} wanted={wants === 'tickle'} onSelect={onPress} />
       <div className="dial" role="radiogroup" aria-label="Screen resolution (3)" style={{ '--i': idx } as React.CSSProperties}>
         <button type="button" className="dial-cap" title="Resolution (3)"
           aria-label={`Switch to ${next.id === 'hd' ? 'HD' : next.id + '-bit'}`} onClick={() => onRes(next.id)} />
@@ -36,17 +37,18 @@ export function Dock({ tool, onSelectTool, wants, res, onRes }: {
         ))}
       </div>
       <ToolButton id="feed" label="Feed (2)" icon={<SeedIcon className="tool-icon" />}
-        active={tool === 'feed'} wanted={wants === 'feed'} onSelect={onSelectTool} />
+        active={tool === 'feed'} wanted={wants === 'feed'} onSelect={onPress} />
     </nav>
   )
 }
 
 function ToolButton({ id, label, icon, active, wanted, onSelect }: {
   id: Tool; label: string; icon: React.ReactNode
-  active: boolean; wanted: boolean; onSelect: (t: Tool) => void
+  active: boolean; wanted: boolean; onSelect: (t: Tool, from: DOMRect) => void
 }) {
   return (
-    <button type="button" aria-pressed={active} aria-label={label} title={label} onClick={() => onSelect(id)}
+    <button type="button" aria-pressed={active} aria-label={label} title={label} onPointerDown={e => onSelect(id, e.currentTarget.getBoundingClientRect())}
+      onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect(id, e.currentTarget.getBoundingClientRect()) } }}
       className={`tool-btn tool--${id} ${active ? 'is-active' : ''} ${wanted ? 'is-wanted' : ''}`}>
       {icon}
     </button>
